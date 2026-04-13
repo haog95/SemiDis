@@ -22,7 +22,7 @@ def consistency_loss(logits, targets, name='ce', mask=None):
         mask: masks to mask-out samples when calculating the loss, usually being used as confidence-masking-out
     """
 
-    assert name in ['ce', 'mse', 'kl']
+    assert name in ['ce', 'mse', 'kl', 'kl_standard']
     # logits_w = logits_w.detach()
     if name == 'mse':
         probs = torch.softmax(logits, dim=-1)
@@ -30,6 +30,11 @@ def consistency_loss(logits, targets, name='ce', mask=None):
     elif name == 'kl':
         loss = F.kl_div(F.log_softmax(logits / 0.5, dim=-1), F.softmax(targets / 0.5, dim=-1), reduction='none')
         loss = torch.sum(loss * (1.0 - mask).unsqueeze(dim=-1).repeat(1, torch.softmax(logits, dim=-1).shape[1]), dim=1)
+    elif name == 'kl_standard':
+        # Standard KL divergence: KL(target || pred)
+        # targets is already a soft probability distribution (no softmax needed)
+        log_pred = F.log_softmax(logits, dim=-1)
+        loss = F.kl_div(log_pred, targets, reduction='none').sum(dim=-1)
     else:
         loss = ce_loss(logits, targets, reduction='none')
 

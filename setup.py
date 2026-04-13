@@ -8,8 +8,6 @@ from codecs import open
 from os import path
 import pathlib
 
-import pkg_resources
-
 here = path.abspath(path.dirname(__file__))
 
 # Get the long description from the README file
@@ -19,9 +17,9 @@ with open(path.join(here, 'README.md'), encoding='utf-8') as f:
 # requirements
 with pathlib.Path('requirements.txt').open() as requirements_txt:
     install_requires = [
-        str(requirement)
-        for requirement
-        in pkg_resources.parse_requirements(requirements_txt)
+        line.strip()
+        for line in requirements_txt
+        if line.strip() and not line.lstrip().startswith('#')
     ]
 
 setup(
